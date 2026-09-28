@@ -1,4 +1,5 @@
 import axios from "axios";
+import API_BASE from "../config";
 import {ClientType} from "../Models/ClientType";
 import {authStore} from "../Redux/AuthStore";
 import {login, logout} from "../Redux/AuthSlice";
@@ -8,7 +9,7 @@ class AuthService {
 
         console.log(email, password, clientType)
         const response = await axios.post<string>(
-            "http://localhost:8080/auth/login",
+            `${API_BASE}/auth/login`,
             null,
             {
                 params: {
@@ -23,7 +24,7 @@ class AuthService {
     }
 
     public async logout(){
-        const response = await axios.post<string>("http://localhost:8080/auth/logout")
+        const response = await axios.post<string>(`${API_BASE}/auth/logout`)
         authStore.dispatch(logout());
         return response.data;
     }

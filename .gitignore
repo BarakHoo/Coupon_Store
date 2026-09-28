@@ -12,3 +12,7 @@ frontend/build/
 
 # --- Logs ---
 *.log
+
+# Local secrets
+.env
+

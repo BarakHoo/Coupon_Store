@@ -1,36 +1,37 @@
 import axios from "axios";
+import API_BASE from "../config";
 import Coupon from "../Models/Coupon";
 import Category from "../Models/Category";
 import Customer from "../Models/Customer";
 
 class GeneralService {
     public async getAllCoupons() {
-        const response = await axios.get<Coupon[]>("http://localhost:8080/getcoupons");
+        const response = await axios.get<Coupon[]>(`${API_BASE}/getcoupons`);
         return response.data;
     }
 
     public async getAllCouponsByCategory(category: Category) {
-        const response = await axios.get<Coupon[]>(`http://localhost:8080/getcouponsbycategory?category=${category}`);
+        const response = await axios.get<Coupon[]>(`${API_BASE}/getcouponsbycategory?category=${category}`);
         return response.data;
     }
 
     public async getAllCouponsByPrice(price: number) {
-        const response = await axios.get<Coupon[]>(`http://localhost:8080/getcouponsbyprice?price=${price}`);
+        const response = await axios.get<Coupon[]>(`${API_BASE}/getcouponsbyprice?price=${price}`);
         return response.data;
     }
 
     public async getAllCouponsByCategoryAndPrice(category: Category, price: number) {
-        const response = await axios.get<Coupon[]>(`http://localhost:8080/getcouponsbycategoryandprice?category=${category}&price=${price}`);
+        const response = await axios.get<Coupon[]>(`${API_BASE}/getcouponsbycategoryandprice?category=${category}&price=${price}`);
         return response.data;
     }
 
     public async getOneCoupon(id: number) {
-        const response = await axios.get<Coupon>(`http://localhost:8080/coupondetails/${id}`);
+        const response = await axios.get<Coupon>(`${API_BASE}/coupondetails/${id}`);
         return response.data;
     }
 
     public async customerRegister(customer:Customer){
-        const response = await axios.post<Customer>("http://localhost:8080/register", customer)
+        const response = await axios.post<Customer>(`${API_BASE}/register`, customer)
         return response.data
     }
 }

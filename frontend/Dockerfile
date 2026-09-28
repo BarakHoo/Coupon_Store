@@ -4,6 +4,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# API base for the browser to reach the backend through the reverse proxy.
+# Defaults to the /coupon subpath used on munkys.dev.
+ARG REACT_APP_API_BASE=/coupon/api
+ENV REACT_APP_API_BASE=$REACT_APP_API_BASE
 ENV CI=false
 RUN npm run build
 

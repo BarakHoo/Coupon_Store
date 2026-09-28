@@ -2,13 +2,14 @@ services:
   db:
     image: mysql:8.0
     container_name: coupon_store_db
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-John_Coupon_Part2}
-    ports:
-      - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
+    networks:
+      - coupon_network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p$$MYSQL_ROOT_PASSWORD"]
       interval: 10s
@@ -18,6 +19,7 @@ services:
   backend:
     build: ./backend
     container_name: coupon_store_app
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
@@ -26,16 +28,33 @@ services:
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-1234}
       SPRING_JPA_DDL_AUTO: update
-    ports:
-      - "8080:8080"
+    networks:
+      - coupon_network
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        REACT_APP_API_BASE: ${REACT_APP_API_BASE:-/coupon/api}
     container_name: coupon_store_web
+    restart: unless-stopped
     depends_on:
       - backend
-    ports:
-      - "3000:80"
+    networks:
+      coupon_network:
+      web:
+        aliases:
+          - coupon-frontend
 
 volumes:
   db_data:
+
+# Internal network for db<->backend<->frontend, plus the shared external
+# "web" network so the munkys-edge Caddy can reverse-proxy to the frontend
+# via the alias "coupon-frontend". Only Caddy publishes host ports 80/443.
+networks:
+  coupon_network:
+    driver: bridge
+  web:
+    external: true
+
